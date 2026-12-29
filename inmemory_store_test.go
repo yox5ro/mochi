@@ -16,7 +16,7 @@ func TestInMemoryMapStore_NewInMemoryMapStore(t *testing.T) {
 	tests := []struct {
 		name         string
 		initialState map[string][]byte
-		want         InMemoryMapStore
+		want         map[string][]byte
 		wantErr      error
 	}{
 		{
@@ -24,15 +24,15 @@ func TestInMemoryMapStore_NewInMemoryMapStore(t *testing.T) {
 			initialState: map[string][]byte{
 				"key": []byte("value"),
 			},
-			want: InMemoryMapStore{store: map[string][]byte{
+			want: map[string][]byte{
 				"key": []byte("value"),
-			}},
+			},
 			wantErr: nil,
 		},
 		{
 			name:         "can initialize with empty map",
 			initialState: make(map[string][]byte),
-			want:         InMemoryMapStore{store: make(map[string][]byte)},
+			want:         make(map[string][]byte),
 			wantErr:      nil,
 		},
 		{
@@ -40,7 +40,6 @@ func TestInMemoryMapStore_NewInMemoryMapStore(t *testing.T) {
 			initialState: map[string][]byte{
 				strings.Repeat("a", MaxKeyLength+1): []byte("value"),
 			},
-			want:    InMemoryMapStore{},
 			wantErr: errKeyTooLarge,
 		},
 		{
@@ -48,7 +47,6 @@ func TestInMemoryMapStore_NewInMemoryMapStore(t *testing.T) {
 			initialState: map[string][]byte{
 				"key": bytes.Repeat([]byte("a"), MaxValueLength+1),
 			},
-			want:    InMemoryMapStore{},
 			wantErr: errValueTooLarge,
 		},
 	}
@@ -57,12 +55,17 @@ func TestInMemoryMapStore_NewInMemoryMapStore(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := newInMemoryMapStore(tt.initialState)
 
-			if !maps.EqualFunc(got.store, tt.want.store, eqFunc) {
-				t.Errorf("want store %v, but got store %v", tt.want.store, got.store)
-			}
-
 			if !errors.Is(err, tt.wantErr) {
-				t.Errorf("want error %v, but got %v", tt.wantErr, err)
+				t.Fatalf("want error %v, but got %v", tt.wantErr, err)
+			}
+			if err != nil {
+				if got != nil {
+					t.Error("want nil store on initialization failure")
+				}
+				return
+			}
+			if !maps.EqualFunc(got.store, tt.want, eqFunc) {
+				t.Errorf("want store %v, but got store %v", tt.want, got.store)
 			}
 		})
 	}

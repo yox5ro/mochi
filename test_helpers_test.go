@@ -2,7 +2,7 @@ package main
 
 import "testing"
 
-func mustNewInMemoryMapStore(t *testing.T, initialState map[string][]byte) InMemoryMapStore {
+func mustNewInMemoryMapStore(t *testing.T, initialState map[string][]byte) *InMemoryMapStore {
 	t.Helper()
 
 	store, err := newInMemoryMapStore(initialState)
